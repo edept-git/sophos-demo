@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sophos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              neu: {
+                base: '#eff2f9',
+                shadow: '#d1d9e6',
+                highlight: '#ffffff',
+                text: '#4d5b7c',
+                accent: '#6366f1'
+              }
+            },
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+            }
+          }
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --neu-base: #eff2f9;
+        --neu-shadow-dark: #d1d9e6;
+        --neu-shadow-light: #ffffff;
+        --neu-text-main: #4d5b7c;
+        --neu-text-sub: #8b9bb4;
+        --accent: #4f46e5;
+      }
+      
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--neu-base);
+        color: var(--neu-text-main);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* NEOMORPHISM UTILITIES */
+      
+      /* Standard Card / Button (Extruded) */
+      .neu-flat {
+        background: var(--neu-base);
+        box-shadow: 
+          6px 6px 12px var(--neu-shadow-dark), 
+          -6px -6px 12px var(--neu-shadow-light);
+        border: 1px solid rgba(255,255,255,0.4);
+        border-radius: 1.5rem; /* rounded-3xl */
+      }
+      
+      /* Input Field / Active State (Inset) */
+      .neu-pressed {
+        background: var(--neu-base);
+        box-shadow: 
+          inset 4px 4px 8px var(--neu-shadow-dark), 
+          inset -4px -4px 8px var(--neu-shadow-light);
+        border: none;
+        border-radius: 1rem; /* rounded-2xl */
+      }
+
+      /* Buttons */
+      .neu-btn {
+        background: var(--neu-base);
+        color: var(--accent);
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 1rem;
+        box-shadow: 
+          5px 5px 10px var(--neu-shadow-dark), 
+          -5px -5px 10px var(--neu-shadow-light);
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(255,255,255,0.2);
+      }
+
+      .neu-btn:hover {
+        transform: translateY(-2px);
+        color: #4338ca;
+      }
+
+      .neu-btn:active, .neu-btn.active {
+        transform: translateY(0);
+        box-shadow: 
+          inset 4px 4px 8px var(--neu-shadow-dark), 
+          inset -4px -4px 8px var(--neu-shadow-light);
+      }
+
+      .neu-btn-primary {
+        background: var(--accent);
+        color: white;
+        box-shadow: 
+          6px 6px 12px rgba(79, 70, 229, 0.3), 
+          -6px -6px 12px rgba(255, 255, 255, 0.8);
+        border: none;
+      }
+      
+      .neu-btn-primary:hover {
+        background: #4338ca;
+        color: white;
+      }
+      
+      .neu-btn-primary:active {
+        box-shadow: inset 3px 3px 6px rgba(0,0,0,0.2);
+      }
+
+      .neu-icon-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--neu-base);
+        color: var(--neu-text-main);
+        box-shadow: 
+          5px 5px 10px var(--neu-shadow-dark), 
+          -5px -5px 10px var(--neu-shadow-light);
+        transition: all 0.2s ease;
+      }
+      
+      .neu-icon-btn:active {
+        box-shadow: 
+          inset 3px 3px 6px var(--neu-shadow-dark), 
+          inset -3px -3px 6px var(--neu-shadow-light);
+      }
+
+      /* Inputs */
+      .neu-input {
+        width: 100%;
+        padding: 1rem;
+        background: var(--neu-base);
+        color: var(--neu-text-main);
+        border-radius: 1rem;
+        outline: none;
+        border: 1px solid transparent;
+        box-shadow: 
+          inset 5px 5px 10px var(--neu-shadow-dark), 
+          inset -5px -5px 10px var(--neu-shadow-light);
+        transition: box-shadow 0.2s ease;
+      }
+
+      .neu-input:focus {
+        box-shadow: 
+          inset 2px 2px 4px var(--neu-shadow-dark), 
+          inset -2px -2px 4px var(--neu-shadow-light),
+          0 0 0 2px rgba(99, 102, 241, 0.2);
+      }
+      
+      .neu-input::placeholder {
+        color: var(--neu-text-sub);
+      }
+      
+      .neu-input:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      /* Custom scrollbar to match */
+      ::-webkit-scrollbar {
+        width: 10px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--neu-base);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 5px;
+        border: 2px solid var(--neu-base);
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      /* PRINT STYLES */
+      @media print {
+        body {
+          background: white !important;
+          color: black !important;
+        }
+        .neu-flat, .neu-pressed, .neu-btn, .neu-icon-btn, .neu-input {
+          box-shadow: none !important;
+          border: 1px solid #ccc !important;
+          background: white !important;
+        }
+        .no-print { display: none !important; }
+        .break-inside-avoid { break-inside: avoid; }
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "lucide-react": "https://esm.sh/lucide-react@^0.562.0",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "@google/genai": "https://esm.sh/@google/genai@^1.37.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>

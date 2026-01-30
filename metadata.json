@@ -1,0 +1,5 @@
+{
+  "name": "Sophos",
+  "description": "A faculty-facing adaptive session-planning engine that translates curriculum, analytics, and pedagogy into classroom-ready execution plans using the BOPPPS framework.",
+  "requestFramePermissions": []
+}
